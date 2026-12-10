@@ -120,15 +120,8 @@ function _promote_rule_nonparametric(::Type{C1}, ::Type{C2}) where {C1<:Transpar
     TRGB = TransparentRGB{<:AbstractRGB, T}
     # RGB vs. Gray
     C1 <: TRGB && C2 <: AbstractGray && return C1
-    # There is no general promotion rule from non-parametric RGB to
-    # non-parametric transparent RGB.
-    # For example, while RGB555 can have a corresponding ARGB1555, there is no
-    # obvious corresponding ARGB type for RGB565.
-    # Also, just as `RGBA32` is not exist in this package, there may be cases
-    # where only one of `AlphaColor` or `ColorAlpha` type exists.
-    # Therefore, functions like `try_alphacolor` and `try_coloralpha` might be necessary.
-    C1 === AGray32 && C2 === RGB24 && return ARGB32 # specific rule for known types
-
+    C1 <: AbstractAGray && alphacolor(C2) <: TRGB && return alphacolor(C2)
+    C1 <: AbstractGrayA && coloralpha(C2) <: TRGB && return coloralpha(C2)
     if _is_same_colorspace(color_type(C1), C2)
         C1 <: Colorant{T} && return C1
     end

@@ -266,6 +266,7 @@ end
     @test promote_type(AbstractARGB{RGB{Float16},Float16}, AGray{Float16}) === ARGB{Float16}
     @test promote_type(AbstractARGB{RGB{Float16},Float16}, AGray32) === ARGB{Float32}
 
+    @test promote_type(RGB24, GrayA32) === RGBA{N0f8}
     @test promote_type(RGB24, GrayF32) === RGB{Float32}
     @test promote_type(ARGB32, GrayF32) === ARGB{Float32}
     @test promote_type(RGB24, GrayAF32) === RGBA{Float32}
@@ -273,7 +274,8 @@ end
 
     @test promote_type(RGB48, Gray24) === RGB48
     @test promote_type(ARGB64, Gray24) === ARGB64
-    @test promote_type(RGB48, AGray32) === ARGB{N0f16} # Ideally, it would be `ARGB64`, but this is the current spec.
+    @test promote_type(RGB48, AGray32) === ARGB64
+    @test promote_type(RGB48, GrayA32) === RGBA64
     @test promote_type(ARGB64, AGray32) === ARGB64
 end
 

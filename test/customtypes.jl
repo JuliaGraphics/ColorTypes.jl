@@ -5,8 +5,8 @@ using ColorTypes
 using ColorTypes.FixedPointNumbers
 
 export C2, C2A, C4, AC4
-export GrayF32, GrayAF32, StrangeGray, Cyanotype
-export RGBA32, RGB48, ARGB64
+export GrayF32, GrayAF32, GrayA32, StrangeGray, Cyanotype
+export RGBA32, RGB48, ARGB64, RGBA64
 export AnaglyphColor, CMYK, ACMYK
 export YetAnotherColor1
 
@@ -51,6 +51,11 @@ struct GrayAF32 <: AbstractGrayA{GrayF32, Float32}
     val::Float32
     alpha::Float32
     GrayAF32(val::Float32, alpha::Float32) = new(val, alpha)
+end
+
+struct GrayA32 <: AbstractGrayA{Gray24, N0f8}
+    color::UInt32
+    GrayA32(c::UInt32, ::Type{Val{true}}) = new(c)
 end
 
 struct StrangeGray{Something,T <: Integer} <: AbstractGray{Normed{T}}
@@ -98,6 +103,13 @@ struct ARGB64 <: AbstractARGB{RGB48, N0f16}
     color::UInt64
     ARGB64(c::UInt64, ::Type{Val{true}}) = new(c)
 end
+struct RGBA64 <: AbstractRGBA{RGB48, N0f16}
+    color::UInt64
+    RGBA64(c::UInt64, ::Type{Val{true}}) = new(c)
+end
+
+ColorTypes.alphacolor(::Type{RGB48}) = ARGB64
+ColorTypes.coloralpha(::Type{RGB48}) = RGBA64
 
 # minimal type for testing 2-component color
 struct AnaglyphColor{T} <: Color{T,2} # not `TransparentGray`
