@@ -586,12 +586,11 @@ end
 # Note: with the exceptions of `alphacolor` and `coloralpha`, all
 # traits in the rest of this file are intended just for internal use
 
-# Provide the field names in the order expected by the constructor
-colorfields(::Type{C}) where {C<:Color} = (fieldnames(C)...,)
-colorfields(::Type{C}) where {C<:XRGB} = (:r, :g, :b)
-colorfields(::Type{C}) where {C<:RGBX} = (:r, :g, :b)
-colorfields(::Type{C}) where {C<:BGR } = (:r, :g, :b)
-colorfields(::Type{P}) where {P<:TransparentColor} = tuple(colorfields(color_type(P))..., :alpha)
+# Provide the field names in the order expected by the constructor.
+# This function does not guarantee that the returned fields actually exist.
+colorfields(@nospecialize(C::Type{<:Colorant})) = fieldnames(C)
+colorfields(::Type{<:Union{RGBX, XRGB, BGR}}) = (:r, :g, :b)
+colorfields(C::Type{<:TransparentColor}) = (colorfields(color_type(C))..., :alpha)
 colorfields(c::Colorant) = colorfields(typeof(c))
 
 eltype_default(::Type) = Float32
