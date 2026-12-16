@@ -43,7 +43,7 @@ ctypes = union(setdiff(ColorTypes.parametric3, (XRGB, RGBX)), (Gray,))
 @test Set(ctypes) ==
     Set([DIN99d, DIN99o, DIN99, HSI, HSL, HSV, LCHab, LCHuv,
          LMS, Lab, Luv, XYZ, YCbCr, YIQ, xyY, BGR, RGB, Gray,
-         Oklab, Oklch])
+         Oklab, Oklch, CAM16UCS, LCHcam16ucs, sUCS, LCHsucs])
 
 if isdefined(Base, :Experimental) && isdefined(Base.Experimental, :register_error_hint)
     @testset "error_hints" begin

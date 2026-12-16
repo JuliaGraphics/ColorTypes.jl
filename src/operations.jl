@@ -143,6 +143,16 @@ gamutmin(::Type{<:Oklab}) = (0, -0.4, -0.4)
 
 gamutmax(::Type{<:Oklch}) = (1, 0.4, 360)
 
+gamutmax(::Type{<:CAM16UCS}) = (100, 43.2074, 33.0358)
+gamutmin(::Type{<:CAM16UCS}) = (0, -35.4883, -37.8700)
+
+gamutmax(::Type{<:LCHcam16ucs}) = (100, 45.9750, 360)
+
+gamutmax(::Type{<:sUCS}) = (100, 63.9600, 54.4508)
+gamutmin(::Type{<:sUCS}) = (0, -44.6444, -61.1145)
+
+gamutmax(::Type{<:LCHsucs}) = (100, 55.6712, 360)
+
 gamutmax(::Type{C}) where {C<:TransparentColor} = (gamutmax(color_type(C))..., 1)
 gamutmin(::Type{C}) where {C<:TransparentColor} = (gamutmin(color_type(C))..., 0)
 

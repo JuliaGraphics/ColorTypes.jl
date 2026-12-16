@@ -443,6 +443,93 @@ struct Oklch{T<:AbstractFloat} <: Color{T,3}
 end
 
 """
+    CAM16UCS{T<:AbstractFloat} <: Color{T,3}
+
+The CAM16-UCS colorspace, the uniform colorspace based on the CAM16 color
+appearance model.
+
+# Fields and Ranges:
+- `l`: Lightness J' in *[0, 100]*
+- `a`: Red/Green a'
+- `b`: Blue/Yellow b'
+
+!!! note
+    The coordinates depend on the viewing conditions assumed by the color
+    appearance model. They are not stored in the color, but determined by the
+    conversion (e.g. in Colors.jl).
+
+See also [`LCHcam16ucs`](@ref).
+"""
+struct CAM16UCS{T<:AbstractFloat} <: Color{T,3}
+    l::T # Lightness J' in [0,100]
+    a::T # Red/Green
+    b::T # Blue/Yellow
+end
+
+"""
+    LCHcam16ucs{T<:AbstractFloat} <: Color{T,3}
+
+The Luminance-Chroma-Hue, Polar-CAM16-UCS colorspace.
+
+# Fields and Ranges:
+- `l`: Lightness J' in *[0, 100]*
+- `c`: Colorfulness M'
+- `h`: Hue in *[0, 360]*
+
+!!! note
+    The components are the polar coordinates of [`CAM16UCS`](@ref), and not the
+    correlates `J`, `C` (or `M`) of CAM16 itself.
+"""
+struct LCHcam16ucs{T<:AbstractFloat} <: Color{T,3}
+    l::T # Lightness J' in [0,100]
+    c::T # Colorfulness M'
+    h::T # Hue in [0,360]
+end
+
+"""
+    sUCS{T<:AbstractFloat} <: Color{T,3}
+
+The sUCS ("simple uniform color space") colorspace.
+
+# Fields and Ranges:
+- `l`: Intensity I in *[0, 100]*
+- `a`: Red/Green
+- `b`: Blue/Yellow
+
+!!! note
+    The chroma of sUCS is *not* the distance from the achromatic axis
+    `sqrt(a^2 + b^2)`, but a logarithmic compression of it. See
+    [`LCHsucs`](@ref) and [`chroma`](@ref).
+    The color difference of sUCS is likewise defined with the compressed chroma,
+    i.e. it is *not* the Euclidean distance between the `(l, a, b)` components.
+"""
+struct sUCS{T<:AbstractFloat} <: Color{T,3}
+    l::T # Intensity in [0,100]
+    a::T # Red/Green
+    b::T # Blue/Yellow
+end
+
+"""
+    LCHsucs{T<:AbstractFloat} <: Color{T,3}
+
+The Luminance-Chroma-Hue, Polar-sUCS colorspace.
+
+# Fields and Ranges:
+- `l`: Intensity I in *[0, 100]*
+- `c`: Chroma
+- `h`: Hue in *[0, 360]*
+
+!!! note
+    The chroma is related to the components of [`sUCS`](@ref) by
+    `c = log(1 + 0.0447 * sqrt(a^2 + b^2)) / 0.0252`.
+"""
+struct LCHsucs{T<:AbstractFloat} <: Color{T,3}
+    l::T # Intensity in [0,100]
+    c::T # Chroma
+    h::T # Hue in [0,360]
+end
+
+"""
     RGB24 <: AbstractRGB{N0f8}
 
 A `UInt32` representation of color, 0xAARRGGBB, where R=red, G=green,
@@ -685,7 +772,11 @@ for (C, acol, cola) in ((DIN99d, :ADIN99d, :DIN99dA),
                         (RGB, :ARGB, :RGBA),
                         (Gray, :AGray, :GrayA),
                         (Oklab, :AOklab, :OklabA),
-                        (Oklch, :AOklch, :OklchA))
+                        (Oklch, :AOklch, :OklchA),
+                        (CAM16UCS, :ACAM16UCS, :CAM16UCSA),
+                        (LCHcam16ucs, :ALCHcam16ucs, :LCHcam16ucsA),
+                        (sUCS, :AsUCS, :sUCSA),
+                        (LCHsucs, :ALCHsucs, :LCHsucsA))
     fn  = Expr(:tuple, fieldnames(C)...)
     cfn = Expr(:tuple, colorfields(C)...)
     elty = eltype_default(C)
