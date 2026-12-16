@@ -271,6 +271,55 @@ struct Oklch{T} <: Color{T,3}
 end
 ```
 
+### CAM16UCS and LCHcam16ucs
+
+CAM16-UCS, the uniform colorspace based on the
+[CAM16](https://en.wikipedia.org/wiki/Color_appearance_model#CAM16) color
+appearance model ([Li et al. 2017](https://doi.org/10.1002/col.22131)), and its
+reparameterization using cylindrical coordinates.
+
+```julia
+struct CAM16UCS{T} <: Color{T,3}
+    l::T # Lightness J' in [0,100]
+    a::T # Red/Green a'
+    b::T # Blue/Yellow b'
+end
+
+struct LCHcam16ucs{T} <: Color{T,3}
+    l::T # Lightness J' in [0,100]
+    c::T # Colorfulness M'
+    h::T # Hue in [0,360]
+end
+```
+
+The coordinates depend on the viewing conditions, which are not stored in the
+color but determined by the conversion (see `Colors.jl`).
+
+### sUCS and LCHsucs
+
+The "simple uniform color space" developed by
+[Li and Luo (2024)](https://doi.org/10.1364/OE.510196) and its
+reparameterization using cylindrical coordinates.
+
+```julia
+struct sUCS{T} <: Color{T,3}
+    l::T # Intensity I in [0,100]
+    a::T # Red/Green
+    b::T # Blue/Yellow
+end
+
+struct LCHsucs{T} <: Color{T,3}
+    l::T # Intensity I in [0,100]
+    c::T # Chroma
+    h::T # Hue in [0,360]
+end
+```
+
+Note that the chroma is compressed logarithmically, i.e.
+`c = log(1 + 0.0447 * sqrt(a^2 + b^2)) / 0.0252`. `chroma(c)` returns this value
+for both of the types. Color differences are defined with this chroma as well, so
+they are not the Euclidean distances between the `sUCS` components.
+
 ### DIN99
 
 The DIN99 uniform colorspace as described in the DIN 6176 specification.

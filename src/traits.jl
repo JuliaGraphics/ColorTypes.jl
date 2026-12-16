@@ -36,22 +36,28 @@ gray(c::AGray32) = reinterpret(N0f8, c.color % UInt8)
 gray(x::Number)  = convert(eltype(ccolor(Gray, typeof(x))), x)   # ensures it's a type supported by Gray
 
 """
-`chroma(c)` returns the chroma of a `Lab`, `Luv`, `Oklab` or their variants color.
+`chroma(c)` returns the chroma of a `Lab`, `Luv`, `Oklab`, `CAM16UCS`, `sUCS` or
+their variants color.
 !!! note
     The other color types (e.g. `RGB`, `HSV` or `YCbCr`) are not supported
     because their definitions of *chroma* are not clear. Colorfulness, chroma
     and saturation are defined as distinct aspects by the CIE.
+!!! note
+    For `sUCS`, this is the compressed chroma which `LCHsucs` has as a
+    component, i.e. `log(1 + 0.0447 * sqrt(a^2 + b^2)) / 0.0252`.
 """
-chroma(c::Union{C,AlphaColor{C},ColorAlpha{C}}) where {C<:Union{Lab,DIN99,DIN99o,DIN99d,Oklab}} = sqrt(c.a^2 + c.b^2)
+chroma(c::Union{C,AlphaColor{C},ColorAlpha{C}}) where {C<:Union{Lab,DIN99,DIN99o,DIN99d,Oklab,CAM16UCS}} = sqrt(c.a^2 + c.b^2)
 chroma(c::Union{C,AlphaColor{C},ColorAlpha{C}}) where {C<:Luv} = sqrt(c.u^2 + c.v^2)
-chroma(c::Union{C,AlphaColor{C},ColorAlpha{C}}) where {C<:Union{LCHab,LCHuv,Oklch}} = c.c
+chroma(c::Union{C,AlphaColor{C},ColorAlpha{C}}) where {C<:Union{LCHab,LCHuv,Oklch,LCHcam16ucs,LCHsucs}} = c.c
+chroma(c::Union{C,AlphaColor{C},ColorAlpha{C}}) where {C<:sUCS} =
+    (r = hypot(c.a, c.b); log1p(oftype(r, 0.0447) * r) / oftype(r, 0.0252))
 
 """
 `hue(c)` returns the hue in degrees. This function does not guarantee that the
 return value is in [0, 360].
 """
-hue(c::Union{C,AlphaColor{C},ColorAlpha{C}}) where {C<:Union{HSV,HSL,HSI,LCHab,LCHuv,Oklch}} = c.h
-hue(c::Union{C,AlphaColor{C},ColorAlpha{C}}) where {C<:Union{Lab,DIN99,DIN99o,DIN99d,Oklab}} =
+hue(c::Union{C,AlphaColor{C},ColorAlpha{C}}) where {C<:Union{HSV,HSL,HSI,LCHab,LCHuv,Oklch,LCHcam16ucs,LCHsucs}} = c.h
+hue(c::Union{C,AlphaColor{C},ColorAlpha{C}}) where {C<:Union{Lab,DIN99,DIN99o,DIN99d,Oklab,CAM16UCS,sUCS}} =
     (h = atand(c.b, c.a); h < 0 ? h + 360 : h)
 hue(c::Union{C,AlphaColor{C},ColorAlpha{C}}) where {C<:Luv} =
     (h = atand(c.v, c.u); h < 0 ? h + 360 : h)

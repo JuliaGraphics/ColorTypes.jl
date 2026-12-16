@@ -36,6 +36,8 @@ export XYZ, xyY, LMS, Lab, LCHab, Luv, LCHuv
 export DIN99, DIN99d, DIN99o
 export YIQ, YCbCr
 export Oklab, Oklch
+export CAM16UCS, LCHcam16ucs
+export sUCS, LCHsucs
 
 export Gray
 
@@ -78,8 +80,9 @@ ColorTypes summary:
 - `RGB`, `BGR`, `XRGB`, `RGBX`, `RGB24` are all subtypes of `AbstractRGB`
 
 - `HSV`, `HSL`, `HSI`, `XYZ`, `xyY`, `Lab`, `LCHab`, `Luv`, `LCHuv`,
-  `DIN99`, `DIN99d`, `DIN99o`, `LMS`, `YIQ`, `YCbCR`, `Oklab`, and
-  `Oklch` are subtypes of `Color{T,3}`
+  `DIN99`, `DIN99d`, `DIN99o`, `LMS`, `YIQ`, `YCbCR`, `Oklab`, `Oklch`,
+  `CAM16UCS`, `LCHcam16ucs`, `sUCS`, and `LCHsucs` are subtypes of
+  `Color{T,3}`
 
 - Alpha-channel analogs in such as `ARGB` and `RGBA` for most of those
   types (with a few exceptions like `RGB24`, which has `ARGB32`)
