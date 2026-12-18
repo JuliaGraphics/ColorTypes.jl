@@ -278,13 +278,21 @@ color(s), returning an output color in the same colorspace.
 """
     big(c::Colorant)
 
-Convert the channels of `c` to `BigFloat`, preserving its color space and
-any alpha channel. A packed color such as `RGB24` becomes its unpacked
-counterpart.
+Convert the channels of `c` to arbitrary precision, preserving its color
+space and any alpha channel. The component type is chosen by `big`:
+floating-point and fixed-point channels become `BigFloat`, and integer
+channels become `BigInt`. A packed color such as `RGB24` becomes its
+unpacked counterpart.
+
+`Bool` channels are an exception: `big(true)` is a `BigInt`, but the gray
+types cannot store `BigInt`, so `Gray{Bool}`, `AGray{Bool}` and
+`GrayA{Bool}` are converted to `BigFloat` channels instead.
 """
 function Base.big(c::C) where {C<:Colorant}
     Cbase = base_colorant_type(parametric_colorant(C))
-    return convert(Cbase{BigFloat}, c)
+    # `big(Bool)` is `BigInt`, but the gray types cannot store `BigInt`.
+    T = eltype(c) === Bool ? BigFloat : big(eltype(c))
+    return convert(Cbase{T}, c)
 end
 
 # 3-arg mapc (useful for clamp)

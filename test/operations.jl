@@ -103,6 +103,18 @@ end
     @test wide_packed isa RGB{BigFloat}
     @test (red(wide_packed), green(wide_packed), blue(wide_packed)) ==
           (big(red(packed)), big(green(packed)), big(blue(packed)))
+
+    # The component type follows `big`: integer channels become `BigInt`.
+    wide_int = big(C2{Int}(3, -4))
+    @test wide_int isa C2{BigInt}
+    @test (comp1(wide_int), comp2(wide_int)) == (big(3), big(-4))
+    wide_int_alpha = big(C2A{Int}(3, -4, 1))
+    @test wide_int_alpha isa C2A{BigInt}
+    @test alpha(wide_int_alpha) == big(1) && alpha(wide_int_alpha) isa BigInt
+
+    # `Bool` channels become `BigFloat`, because gray types cannot store `BigInt`.
+    @test big(Gray{Bool}(true)) == Gray{BigFloat}(1)
+    @test big(Gray{Bool}(false)) == Gray{BigFloat}(0)
 end
 
 @testset "isapprox" begin
