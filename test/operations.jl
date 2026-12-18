@@ -88,6 +88,40 @@ end
     @test RGBA{BigFloat}(0.5, 0.25, 0.5, 0.5) == RGBA{BigFloat}(0.5, 0.25, 0.5, 0.5)
 end
 
+@testset "big colorants" begin
+    @test big(RGB{Float32}(0.1, 0.5, 1)) isa RGB{BigFloat}
+    @test red(big(RGB{Float32}(0.1, 0.5, 1))) == BigFloat(0.1f0)
+
+    c = HSVA{Float64}(120, 0.5, 0.75, 0.25)
+    wide = big(c)
+    @test wide isa HSVA{BigFloat}
+    @test (comp1(wide), comp2(wide), comp3(wide), alpha(wide)) ==
+          (big(120.0), big(0.5), big(0.75), big(0.25))
+
+    packed = RGB24(0.2, 0.4, 0.6)
+    wide_packed = big(packed)
+    @test wide_packed isa RGB{BigFloat}
+    @test (red(wide_packed), green(wide_packed), blue(wide_packed)) ==
+          (big(red(packed)), big(green(packed)), big(blue(packed)))
+
+    # The component type follows `big`: integer channels become `BigInt`.
+    wide_int = big(C2{Int}(3, -4))
+    @test wide_int isa C2{BigInt}
+    @test (comp1(wide_int), comp2(wide_int)) == (big(3), big(-4))
+    wide_int_alpha = big(C2A{Int}(3, -4, 1))
+    @test wide_int_alpha isa C2A{BigInt}
+    @test alpha(wide_int_alpha) == big(1) && alpha(wide_int_alpha) isa BigInt
+
+    # Gray types cannot store `BigInt`, so `Bool` channels become `BigFloat`.
+    @test big(Gray{Bool}(true)) == Gray{BigFloat}(1)
+    @test big(Gray{Bool}(false)) == Gray{BigFloat}(0)
+
+    # Other colorants can store `BigInt`, so their `Bool` channels follow `big`.
+    wide_bool = big(C2{Bool}(true, false))
+    @test wide_bool isa C2{BigInt}
+    @test (comp1(wide_bool), comp2(wide_bool)) == (big(true), big(false))
+end
+
 @testset "isapprox" begin
     @test Gray(0.8) ≈ Gray(0.8)
     @test Gray(0.8) ≈ Gray(0.8 + eps())
