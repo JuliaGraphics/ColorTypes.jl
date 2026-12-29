@@ -275,6 +275,17 @@ color(s), returning an output color in the same colorspace.
 
 @inline mapc(f::F, x, y) where {F} = _same_colorspace(x, y)(f.(comps(x), comps(y))...)
 
+"""
+    big(c::Colorant)
+
+Convert the components of `c` using `big`, with `BigFloat` for `Bool` components.
+"""
+function Base.big(c::C) where {C<:Colorant}
+    Cbase = base_colorant_type(parametric_colorant(C))
+    T = eltype(c) === Bool ? BigFloat : big(eltype(c))
+    return convert(Cbase{T}, c)
+end
+
 # 3-arg mapc (useful for clamp)
 @inline mapc(f::F, x, y, z) where {F} =
     _same_colorspace(x, y, z)(f.(comps(x), comps(y), comps(z))...)
