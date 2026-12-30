@@ -443,6 +443,107 @@ struct Oklch{T<:AbstractFloat} <: Color{T,3}
 end
 
 """
+    CAM16UCS{T<:AbstractFloat} <: Color{T,3}
+
+The CAM16-UCS colorspace, the uniform colorspace based on the CAM16 color
+appearance model (Li et al. 2017).
+
+# Fields and Ranges:
+- `j`: Lightness J' in *[0, 100]*
+- `a`: Red/Green a'
+- `b`: Blue/Yellow b'
+
+The field names follow the notation `J'a'b'` of Li et al. (2017).
+
+!!! note
+    The coordinates depend on the viewing conditions assumed by the color
+    appearance model. They are not stored in the color, but determined by the
+    conversion (e.g. in Colors.jl).
+
+!!! note
+    The CAM16-UCS formulas map the CAM16 correlates `J` and `M` to `J'` and `M'`.
+    There is also a closely related CIECAM16 (CIE 248:2022) colorspace, which is CIE's 
+    standardized version of CAM16 and differs from CAM16 only for very small 
+    (e.g. near-black) and very large cone responses.
+    The conversions implemented upstream in Colors.jl explicitly implement CAM16
+    instead of CIECAM16 (CIE 248:2022).
+
+See also [`JMhCAM16UCS`](@ref).
+"""
+struct CAM16UCS{T<:AbstractFloat} <: Color{T,3}
+    j::T # Lightness J' in [0,100]
+    a::T # Red/Green
+    b::T # Blue/Yellow
+end
+
+"""
+    JMhCAM16UCS{T<:AbstractFloat} <: Color{T,3}
+
+The Lightness-Colorfulness-Hue, Polar-CAM16-UCS colorspace.
+
+# Fields and Ranges:
+- `j`: Lightness J' in *[0, 100]*
+- `m`: Colorfulness M'
+- `h`: Hue in *[0, 360]*
+
+!!! note
+    The components are the polar coordinates of [`CAM16UCS`](@ref), i.e. the
+    compressed `J'` and `M'`, and not the correlates `J` and `M` of CAM16 itself.
+    `M'` is a measure of colorfulness, not of chroma, so [`chroma`](@ref) is not
+    defined for CAM16-UCS.
+"""
+struct JMhCAM16UCS{T<:AbstractFloat} <: Color{T,3}
+    j::T # Lightness J' in [0,100]
+    m::T # Colorfulness M'
+    h::T # Hue in [0,360]
+end
+
+"""
+    sUCS{T<:AbstractFloat} <: Color{T,3}
+
+The sUCS ("simple uniform color space") colorspace.
+
+# Fields and Ranges:
+- `i`: Intensity I in *[0, 100]*
+- `a`: Red/Green
+- `b`: Blue/Yellow
+
+The field names follow the notation `Iab` of Li and Luo (2024).
+
+!!! note
+    The chroma of sUCS is *not* the distance from the achromatic axis
+    `sqrt(a^2 + b^2)`, but a logarithmic compression of it. See
+    [`IChsUCS`](@ref) and [`chroma`](@ref).
+    The color difference of sUCS is likewise defined with the compressed chroma,
+    i.e. it is *not* the Euclidean distance between the `(i, a, b)` components.
+"""
+struct sUCS{T<:AbstractFloat} <: Color{T,3}
+    i::T # Intensity in [0,100]
+    a::T # Red/Green
+    b::T # Blue/Yellow
+end
+
+"""
+    IChsUCS{T<:AbstractFloat} <: Color{T,3}
+
+The Intensity-Chroma-Hue, Polar-sUCS colorspace.
+
+# Fields and Ranges:
+- `i`: Intensity I in *[0, 100]*
+- `c`: Chroma
+- `h`: Hue in *[0, 360]*
+
+!!! note
+    The chroma is related to the components of [`sUCS`](@ref) by
+    `c = log(1 + 0.0447 * sqrt(a^2 + b^2)) / 0.0252`.
+"""
+struct IChsUCS{T<:AbstractFloat} <: Color{T,3}
+    i::T # Intensity in [0,100]
+    c::T # Chroma
+    h::T # Hue in [0,360]
+end
+
+"""
     RGB24 <: AbstractRGB{N0f8}
 
 A `UInt32` representation of color, 0xAARRGGBB, where R=red, G=green,
@@ -685,7 +786,11 @@ for (C, acol, cola) in ((DIN99d, :ADIN99d, :DIN99dA),
                         (RGB, :ARGB, :RGBA),
                         (Gray, :AGray, :GrayA),
                         (Oklab, :AOklab, :OklabA),
-                        (Oklch, :AOklch, :OklchA))
+                        (Oklch, :AOklch, :OklchA),
+                        (CAM16UCS, :ACAM16UCS, :CAM16UCSA),
+                        (JMhCAM16UCS, :AJMhCAM16UCS, :JMhCAM16UCSA),
+                        (sUCS, :AsUCS, :sUCSA),
+                        (IChsUCS, :AIChsUCS, :IChsUCSA))
     fn  = Expr(:tuple, fieldnames(C)...)
     cfn = Expr(:tuple, colorfields(C)...)
     elty = eltype_default(C)

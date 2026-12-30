@@ -96,9 +96,21 @@ end
     @test chroma(LabA(60, -40, 30, 0.5)) ≈ 50.0
     @test chroma(ALab(60, -40, 30, 0.5)) ≈ 50.0
     @test chroma(Oklab(0.6, -0.4, 0.3)) ≈ 0.5
+    # M' of CAM16-UCS is a colorfulness, not a chroma
+    @test_throws MethodError chroma(CAM16UCS(60, -40, 30))
+    @test_throws MethodError chroma(JMhCAM16UCS(60, 40, 30))
+    @test chroma(IChsUCS(60, 40, 30)) ≈ 40.0
+    # The chroma of sUCS is compressed. (cf. the sUCS example in Colour 0.4.7)
+    @test chroma(sUCS(42.62923653, 36.97646831, 14.12301358)) ≈ 40.4205110 atol=1e-6
+    @test chroma(sUCSA(60, -40, 30, 0.5)) ≈ log(1 + 0.0447 * 50) / 0.0252
+    @test chroma(AsUCS(60, -40, 30, 0.5)) ≈ log(1 + 0.0447 * 50) / 0.0252
+    @test chroma(sUCS(60, 0, 0)) === 0.0f0
     @inferred chroma(LCHab(60, 40, 30))
     @inferred chroma(LCHuv(6f1, 4f1, 3f1))
     @inferred chroma(Oklch(0.6f1, 0.3f1, 3f1))
+    @test @inferred(chroma(sUCS(6f1, -4f1, 3f1))) isa Float32
+    @test @inferred(chroma(sUCS{Float16}(60, -40, 30))) isa Float16
+    @test chroma(sUCS{Float16}(60, -400, 300)) ≈ 125.1 atol=0.2 # without overflow
     @inferred chroma(LabA(60, -40, 30, 0.5))
     @test_throws MethodError chroma(HSV(30, 0.4, 0.6))
 end
@@ -115,6 +127,13 @@ end
     @test hue(LabA(60, -30, 30, 0.5)) ≈ 135.0
     @test hue(ALab(60, -30, 30, 0.5)) ≈ 135.0
     @test hue(Oklab(0.6, -0.3, 0.3)) ≈ 135.0
+    for C in [CAM16UCS, sUCS]
+        @test hue(C(60, -30, 30)) ≈ 135.0
+        @test hue(alphacolor(C)(60, -30, 30, 0.5)) ≈ 135.0
+        @test hue(coloralpha(C)(60, 30, -30, 0.5)) ≈ 315.0
+    end
+    @test hue(JMhCAM16UCS(60, 40, 30)) ≈ 30.0
+    @test hue(IChsUCS(60, 40, 30)) ≈ 30.0
     @inferred hue(LCHab(60, -30, 30))
     @inferred hue(Oklch(0.6, 0.1, 30))
     @inferred hue(LCHuv(6f1, -3f1, 3f1))

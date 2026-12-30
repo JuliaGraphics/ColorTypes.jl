@@ -272,6 +272,63 @@ struct Oklch{T} <: Color{T,3}
 end
 ```
 
+### CAM16UCS and JMhCAM16UCS
+
+CAM16-UCS, the uniform colorspace based on the
+[CAM16](https://en.wikipedia.org/wiki/Color_appearance_model#CAM16) color
+appearance model ([Li et al. 2017](https://doi.org/10.1002/col.22131)), and its
+reparameterization using cylindrical coordinates.
+
+```julia
+struct CAM16UCS{T} <: Color{T,3}
+    j::T # Lightness J' in [0,100]
+    a::T # Red/Green a'
+    b::T # Blue/Yellow b'
+end
+
+struct JMhCAM16UCS{T} <: Color{T,3}
+    j::T # Lightness J' in [0,100]
+    m::T # Colorfulness M'
+    h::T # Hue in [0,360]
+end
+```
+
+The field names follow the notation `J'a'b'` and `J'M'h` of Li et al. `M'` is a
+measure of colorfulness rather than chroma, so `chroma(c)` is not defined for these
+types. The coordinates depend on the viewing conditions, which are not stored in the
+color but determined by the conversion (see `Colors.jl`).
+There is also a closely related CIECAM16 (CIE 248:2022) colorspace, which is CIE's 
+standardized version of CAM16 and differs from CAM16 only for very small 
+(e.g. near-black) and very large cone responses.
+The conversions implemented upstream in Colors.jl explicitly implement CAM16
+instead of CIECAM16 (CIE 248:2022).
+
+### sUCS and IChsUCS
+
+The "simple uniform color space" developed by
+[Li and Luo (2024)](https://doi.org/10.1364/OE.510196) and its
+reparameterization using cylindrical coordinates.
+
+```julia
+struct sUCS{T} <: Color{T,3}
+    i::T # Intensity I in [0,100]
+    a::T # Red/Green
+    b::T # Blue/Yellow
+end
+
+struct IChsUCS{T} <: Color{T,3}
+    i::T # Intensity I in [0,100]
+    c::T # Chroma
+    h::T # Hue in [0,360]
+end
+```
+
+The field names follow the notation `Iab` and `ICh` of Li and Luo. Note that the
+chroma is compressed logarithmically, i.e.
+`c = log(1 + 0.0447 * sqrt(a^2 + b^2)) / 0.0252`. `chroma(c)` returns this value
+for both of the types. Color differences are defined with this chroma as well, so
+they are not the Euclidean distances between the `sUCS` components.
+
 ### DIN99
 
 The DIN99 uniform colorspace as described in the DIN 6176 specification.
