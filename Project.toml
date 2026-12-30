@@ -17,8 +17,8 @@ Aqua = "0.8"
 Documenter = "0.27, 1"
 FixedPointNumbers = "0.8, 0.9"
 Random = "<0.0.1, 1"
-StyledStrings = "1"
-Test = "1"
+StyledStrings = "<0.0.1, 1"
+Test = "<0.0.1, 1"
 julia = "1"
 
 [extras]
