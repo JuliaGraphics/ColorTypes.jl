@@ -271,7 +271,7 @@ struct Oklch{T} <: Color{T,3}
 end
 ```
 
-### CAM16UCS and LCHcam16ucs
+### CAM16UCS and JMhCAM16UCS
 
 CAM16-UCS, the uniform colorspace based on the
 [CAM16](https://en.wikipedia.org/wiki/Color_appearance_model#CAM16) color
@@ -280,22 +280,26 @@ reparameterization using cylindrical coordinates.
 
 ```julia
 struct CAM16UCS{T} <: Color{T,3}
-    l::T # Lightness J' in [0,100]
+    j::T # Lightness J' in [0,100]
     a::T # Red/Green a'
     b::T # Blue/Yellow b'
 end
 
-struct LCHcam16ucs{T} <: Color{T,3}
-    l::T # Lightness J' in [0,100]
-    c::T # Colorfulness M'
+struct JMhCAM16UCS{T} <: Color{T,3}
+    j::T # Lightness J' in [0,100]
+    m::T # Colorfulness M'
     h::T # Hue in [0,360]
 end
 ```
 
-The coordinates depend on the viewing conditions, which are not stored in the
-color but determined by the conversion (see `Colors.jl`).
+The field names follow the notation `J'a'b'` and `J'M'h` of Li et al. `M'` is a
+measure of colorfulness rather than chroma, so `chroma(c)` is not defined for these
+types. The coordinates depend on the viewing conditions, which are not stored in the
+color but determined by the conversion (see `Colors.jl`). The conversion also decides
+whether the original CAM16 or CIECAM16 (CIE 248:2022) is used; they differ only
+for very small (e.g. near-black) and very large cone responses.
 
-### sUCS and LCHsucs
+### sUCS and IChsUCS
 
 The "simple uniform color space" developed by
 [Li and Luo (2024)](https://doi.org/10.1364/OE.510196) and its
@@ -303,19 +307,20 @@ reparameterization using cylindrical coordinates.
 
 ```julia
 struct sUCS{T} <: Color{T,3}
-    l::T # Intensity I in [0,100]
+    i::T # Intensity I in [0,100]
     a::T # Red/Green
     b::T # Blue/Yellow
 end
 
-struct LCHsucs{T} <: Color{T,3}
-    l::T # Intensity I in [0,100]
+struct IChsUCS{T} <: Color{T,3}
+    i::T # Intensity I in [0,100]
     c::T # Chroma
     h::T # Hue in [0,360]
 end
 ```
 
-Note that the chroma is compressed logarithmically, i.e.
+The field names follow the notation `Iab` and `ICh` of Li and Luo. Note that the
+chroma is compressed logarithmically, i.e.
 `c = log(1 + 0.0447 * sqrt(a^2 + b^2)) / 0.0252`. `chroma(c)` returns this value
 for both of the types. Color differences are defined with this chroma as well, so
 they are not the Euclidean distances between the `sUCS` components.

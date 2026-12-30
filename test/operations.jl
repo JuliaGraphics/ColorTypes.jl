@@ -59,9 +59,9 @@ end
                    (HSV(0, 0, 0.5), HSV(100, 0, 0.5)), # grays
                    (Lab(70, 0, 60), LCHab(70, 60, 90)),
                    (Oklab(0.7, 0, 0.2), Oklch(0.7, 0.2, 90)),
-                   (CAM16UCS(70, 0, 20), LCHcam16ucs(70, 20, 90)),
+                   (CAM16UCS(70, 0, 20), JMhCAM16UCS(70, 20, 90)),
                    (CAM16UCS(70, 0, 20), Lab(70, 0, 20)),
-                   (sUCS(70, 0, 20), LCHsucs(70, 20, 90)))
+                   (sUCS(70, 0, 20), IChsUCS(70, 20, 90)))
         local a, b
         @test a != b
         @test !isequal(a, b)
@@ -201,8 +201,8 @@ end
             BGR{Float16}, ABGR{N0f32}, BGRA{N2f14},
             HSV{Float32}, HSL{Float64}, ALab{Float32}, LCHabA{Float16},
             AOklab{Float32}, Oklch{Float16},
-            ACAM16UCS{Float32}, LCHcam16ucs{Float16},
-            AsUCS{Float32}, LCHsucs{Float16}, Gray, AGray, GrayA,
+            ACAM16UCS{Float32}, JMhCAM16UCS{Float16},
+            AsUCS{Float32}, IChsUCS{Float16}, Gray, AGray, GrayA,
             unique(ColorTypes.parametric3)...,
             AHSV, HSLA)
         CC = isconcretetype(C) ? C : C{Float64}

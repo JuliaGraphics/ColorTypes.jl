@@ -36,8 +36,8 @@ export XYZ, xyY, LMS, Lab, LCHab, Luv, LCHuv
 export DIN99, DIN99d, DIN99o
 export YIQ, YCbCr
 export Oklab, Oklch
-export CAM16UCS, LCHcam16ucs
-export sUCS, LCHsucs
+export CAM16UCS, JMhCAM16UCS
+export sUCS, IChsUCS
 
 export Gray
 
@@ -81,7 +81,7 @@ ColorTypes summary:
 
 - `HSV`, `HSL`, `HSI`, `XYZ`, `xyY`, `Lab`, `LCHab`, `Luv`, `LCHuv`,
   `DIN99`, `DIN99d`, `DIN99o`, `LMS`, `YIQ`, `YCbCR`, `Oklab`, `Oklch`,
-  `CAM16UCS`, `LCHcam16ucs`, `sUCS`, and `LCHsucs` are subtypes of
+  `CAM16UCS`, `JMhCAM16UCS`, `sUCS`, and `IChsUCS` are subtypes of
   `Color{T,3}`
 
 - Alpha-channel analogs in such as `ARGB` and `RGBA` for most of those

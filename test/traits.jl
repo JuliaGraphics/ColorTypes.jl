@@ -96,9 +96,10 @@ end
     @test chroma(LabA(60, -40, 30, 0.5)) ≈ 50.0
     @test chroma(ALab(60, -40, 30, 0.5)) ≈ 50.0
     @test chroma(Oklab(0.6, -0.4, 0.3)) ≈ 0.5
-    @test chroma(CAM16UCS(60, -40, 30)) ≈ 50.0
-    @test chroma(LCHcam16ucs(60, 40, 30)) ≈ 40.0
-    @test chroma(LCHsucs(60, 40, 30)) ≈ 40.0
+    # M' of CAM16-UCS is a colorfulness, not a chroma
+    @test_throws MethodError chroma(CAM16UCS(60, -40, 30))
+    @test_throws MethodError chroma(JMhCAM16UCS(60, 40, 30))
+    @test chroma(IChsUCS(60, 40, 30)) ≈ 40.0
     # The chroma of sUCS is compressed. (cf. the sUCS example in Colour 0.4.7)
     @test chroma(sUCS(42.62923653, 36.97646831, 14.12301358)) ≈ 40.4205110 atol=1e-6
     @test chroma(sUCSA(60, -40, 30, 0.5)) ≈ log(1 + 0.0447 * 50) / 0.0252
@@ -131,8 +132,8 @@ end
         @test hue(alphacolor(C)(60, -30, 30, 0.5)) ≈ 135.0
         @test hue(coloralpha(C)(60, 30, -30, 0.5)) ≈ 315.0
     end
-    @test hue(LCHcam16ucs(60, 40, 30)) ≈ 30.0
-    @test hue(LCHsucs(60, 40, 30)) ≈ 30.0
+    @test hue(JMhCAM16UCS(60, 40, 30)) ≈ 30.0
+    @test hue(IChsUCS(60, 40, 30)) ≈ 30.0
     @inferred hue(LCHab(60, -30, 30))
     @inferred hue(Oklch(0.6, 0.1, 30))
     @inferred hue(LCHuv(6f1, -3f1, 3f1))
