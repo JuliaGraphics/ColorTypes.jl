@@ -296,9 +296,12 @@ end
 The field names follow the notation `J'a'b'` and `J'M'h` of Li et al. `M'` is a
 measure of colorfulness rather than chroma, so `chroma(c)` is not defined for these
 types. The coordinates depend on the viewing conditions, which are not stored in the
-color but determined by the conversion (see `Colors.jl`). The conversion also decides
-whether the original CAM16 or CIECAM16 (CIE 248:2022) is used; they differ only
-for very small (e.g. near-black) and very large cone responses.
+color but determined by the conversion (see `Colors.jl`).
+There is also a closely related CIECAM16 (CIE 248:2022) colorspace, which is CIE's 
+standardized version of CAM16 and differs from CAM16 only for very small 
+(e.g. near-black) and very large cone responses.
+The conversions implemented upstream in Colors.jl explicitly implement CAM16
+instead of CIECAM16 (CIE 248:2022).
 
 ### sUCS and IChsUCS
 

@@ -462,10 +462,11 @@ The field names follow the notation `J'a'b'` of Li et al. (2017).
 
 !!! note
     The CAM16-UCS formulas map the CAM16 correlates `J` and `M` to `J'` and `M'`.
-    CIECAM16 (CIE 248:2022), the CIE's standardized version of CAM16, differs
-    from the original CAM16 only for very small (e.g. near-black) and very large
-    cone responses. The conversion decides which of the two is used; Colors.jl
-    uses CIECAM16.
+    There is also a closely related CIECAM16 (CIE 248:2022) colorspace, which is CIE's 
+    standardized version of CAM16 and differs from CAM16 only for very small 
+    (e.g. near-black) and very large cone responses.
+    The conversions implemented upstream in Colors.jl explicitly implement CAM16
+    instead of CIECAM16 (CIE 248:2022).
 
 See also [`JMhCAM16UCS`](@ref).
 """
